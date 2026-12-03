@@ -462,8 +462,9 @@ def list_card(p):
 def build_category(tpl, c, items, extra=None):
     name = c["name"]
     canon = SITE + c["_path"]
-    title = f"{name} | سفارش آنلاین در تبریز | فیروزه"
-    desc = trim(f"سفارش آنلاین {name} در تبریز از فیروزه؛ مشاهده قیمت و سفارش {fa(len(items))} محصول با ارسال سریع در تبریز و شهرستان‌های اطراف.")
+        title = (c.get("meta_title") or "").strip() or f"{name} | سفارش آنلاین در تبریز | فیروزه"
+    desc = trim((c.get("meta_description") or "").strip() or
+                f"سفارش آنلاین {name} در تبریز از فیروزه؛ مشاهده قیمت و سفارش {fa(len(items))} محصول با ارسال سریع در تبریز و شهرستان‌های اطراف.")
     img = media(c.get("image")) if c.get("image") else SITE + "/image1/heder21.jpg"
     crumbs = [("خانه", "/"), (name, c["_path"])]
     lst = {
@@ -493,9 +494,12 @@ def home_category(c):
     img = ""
     if c.get("image"):
         img = f'<img src="{esc(media(c["image"]))}" alt="{esc(c["name"])}" loading="lazy">'
+    short = (c.get("short_description") or "").strip()
+    short_html = f'<p>{esc(short)}</p>' if short else ""
     return ('<div class="category-card">'
             f'<div class="image-placeholder">{img}</div>'
             f'<strong>{esc(c["name"])}</strong>'
+            f'{short_html}'
             f'<a href="{esc(c["_path"])}" class="category-button">مشاهده محصولات</a>'
             '</div>')
 
@@ -860,7 +864,9 @@ def main():
     for cid, c in cats.items():
         items = by_cat.get(cid, [])
         if items:
-            extra = cont_cat.get(c["_slug"]) or cont_cat.get(c["name"])
+            extra = dict(cont_cat.get(c["_slug"]) or cont_cat.get(c["name"]) or {})
+            if (c.get("seo_text") or "").strip():
+                extra["text"] = c["seo_text"]
             write(os.path.join("category", c["_slug"], "index.html"), build_category(ltpl, c, items, extra))
 
     # --- article pages (قالب: blog.html)
