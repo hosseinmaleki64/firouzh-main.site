@@ -484,7 +484,7 @@ async function loadCategories(){
       updateExistingCatImagePreview();
       return;
     }
-    sel.innerHTML = categoriesCache.map(c=>`<option value="${c.id}" data-name="${c.name}">${c.name}</option>`).join('');
+    sel.innerHTML = categoriesCache.filter(c=>c.is_active!==false).map(c=>`<option value="${c.id}" data-name="${c.name}">${c.name}</option>`).join('');
   }catch(e){
     if(!USE_MOCK_FALLBACK){ sel.innerHTML='<option value="">خطا در بارگذاری دسته‌بندی‌ها</option>'; categoriesCache=[]; updateExistingCatImagePreview(); return; }
     categoriesCache = mockCategories;
