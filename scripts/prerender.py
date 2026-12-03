@@ -462,7 +462,7 @@ def list_card(p):
 def build_category(tpl, c, items, extra=None):
     name = c["name"]
     canon = SITE + c["_path"]
-        title = (c.get("meta_title") or "").strip() or f"{name} | سفارش آنلاین در تبریز | فیروزه"
+    title = (c.get("meta_title") or "").strip() or f"{name} | سفارش آنلاین در تبریز | فیروزه"
     desc = trim((c.get("meta_description") or "").strip() or
                 f"سفارش آنلاین {name} در تبریز از فیروزه؛ مشاهده قیمت و سفارش {fa(len(items))} محصول با ارسال سریع در تبریز و شهرستان‌های اطراف.")
     img = media(c.get("image")) if c.get("image") else SITE + "/image1/heder21.jpg"
