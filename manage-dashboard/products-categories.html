@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دسته‌بندی‌ها | پنل مدیریت</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#077A70">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فیروزه ادمین">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B2A28;--ink-soft:#4B6C66;--ink-faint:#87A29C;--bg:#F1FAF8;--surface:#fff;--surface-alt:#EAF7F4;--turq:#0EA99A;--turq-deep:#077A70;--turq-darker:#065951;--turq-pale:#D3F1EC;--gold:#C9982F;--gold-pale:#F6EAD2;--red:#D14343;--red-pale:#FBE7E5;--border:#DCEEEA;--shadow-sm:0 2px 10px rgba(7,90,80,.06);--shadow-md:0 12px 32px rgba(7,90,80,.10);--facet:14px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Vazirmatn',sans-serif;background:radial-gradient(900px 420px at 85% -10%,rgba(14,169,154,.14),transparent 60%),radial-gradient(700px 380px at -10% 10%,rgba(201,152,47,.08),transparent 55%),var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.facet{clip-path:polygon(0 0,calc(100% - var(--facet)) 0,100% var(--facet),100% 100%,var(--facet) 100%,0 calc(100% - var(--facet)))}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.75);backdrop-filter:blur(8px);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand-mark{width:30px;height:30px;flex:none;background:linear-gradient(135deg,var(--turq),var(--turq-deep));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--ink-soft)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.back-link{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-soft);padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.back-link:hover{color:var(--turq-deep);border-color:var(--turq)}
+.logout{background:none;border:none;color:var(--red);font-size:12px;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:28px 20px 90px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.page-head h1{font-size:22px;font-weight:800;margin:0 0 4px}
+.page-head p{margin:0;color:var(--ink-soft);font-size:13px;max-width:560px;line-height:1.8}
+.btn{border:none;padding:10px 18px;font-size:13px;font-weight:700;border-radius:9px}
+.btn-primary{background:linear-gradient(135deg,var(--turq),var(--turq-deep));color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-ghost{background:var(--surface-alt);color:var(--ink-soft);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--turq);color:var(--turq-deep)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);padding:10px 14px}
+.row.dragging{opacity:.45;outline:2px dashed var(--turq)}
+.row.off{background:#f6f8f8}
+.row.off .info b{color:var(--ink-faint)}
+.grip{cursor:grab;color:var(--ink-faint);font-size:20px;line-height:1;user-select:none;padding:4px 2px;letter-spacing:-3px}
+.pos{width:24px;height:24px;flex:none;border-radius:50%;background:var(--turq-pale);color:var(--turq-darker);font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.thumb{width:52px;height:52px;border-radius:9px;object-fit:cover;background:var(--surface-alt);border:1px solid var(--border);flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-faint)}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.info b{font-size:14px;font-weight:800}
+.info small{font-size:11.5px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--surface-alt);color:var(--ink-soft);border:1px solid var(--border)}
+.pill.on{background:var(--turq-pale);color:var(--turq-darker);border-color:transparent}
+.pill.warn{background:var(--gold-pale);color:var(--gold);border-color:transparent}
+.pill.off{background:var(--red-pale);color:var(--red);border-color:transparent}
+.mv{display:flex;flex-direction:column;gap:3px}
+.icon-btn{width:30px;height:30px;border-radius:7px;background:var(--surface-alt);border:1px solid var(--border);color:var(--ink-soft);display:flex;align-items:center;justify-content:center;font-size:13px;padding:0}
+.icon-btn:hover{border-color:var(--turq);color:var(--turq-deep)}
+.mv .icon-btn{height:22px}
+.empty{padding:50px 20px;text-align:center;color:var(--ink-faint);background:var(--surface);border:1px dashed var(--border)}
+.overlay{position:fixed;inset:0;background:rgba(6,40,36,.45);backdrop-filter:blur(2px);display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:100;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:var(--surface);width:100%;max-width:600px;box-shadow:var(--shadow-md);display:flex;flex-direction:column}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--border)}
+.modal-head h3{margin:0;font-size:15px;font-weight:800}
+.modal-head button{background:none;border:none;font-size:20px;color:var(--ink-faint)}
+.modal-body{padding:18px 22px;display:flex;flex-direction:column;gap:14px}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:var(--ink-soft);display:flex;justify-content:space-between}
+.field label em{font-style:normal;font-weight:500;color:var(--ink-faint)}
+.input,textarea{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--ink);outline:none;width:100%}
+.input:focus,textarea:focus{border-color:var(--turq);background:#fff}
+.input[readonly]{opacity:.7;direction:ltr;text-align:left}
+textarea{resize:vertical;min-height:80px;line-height:1.8}
+textarea.big{min-height:200px}
+.hint{font-size:11px;color:var(--ink-faint);line-height:1.8}
+.hint.warn{color:var(--red)}
+.hint code{background:var(--surface-alt);padding:0 4px;border-radius:4px;direction:ltr;unicode-bidi:embed}
+.group-title{font-size:12.5px;font-weight:800;color:var(--turq-darker);padding-top:6px;border-top:1px solid var(--border)}
+.img-row{display:flex;align-items:center;gap:10px}
+.upload{position:relative;overflow:hidden;cursor:pointer}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.check{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft)}
+.check input{accent-color:var(--turq)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;transition:all .25s ease;box-shadow:var(--shadow-md);z-index:200;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--red)}
+@media(max-width:640px){.topbar{padding:14px 16px}.back-link span{display:none}.row{gap:8px;padding:10px}.grip{display:none}.thumb{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"></span><div>پنل محصولات<small>مدیریت دسته‌بندی‌ها</small></div></div>
+  <div class="top-actions">
+    <a class="back-link" href="products.html">← <span>بازگشت به محصولات</span></a>
+    <button class="logout" id="logoutBtn">خروج</button>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <div>
+      <h1>دسته‌بندی‌ها</h1>
+      <p>ترتیب این لیست همان ترتیب نمایش در صفحه اصلی است؛ ردیف‌ها را بکشید و رها کنید (در موبایل از دکمه‌های ▲ ▼ استفاده کنید). تغییرات بعد از اجرای بعدی workflow روی سایت دیده می‌شود.</p>
+    </div>
+    <button class="btn btn-primary facet" id="addBtn" style="--facet:10px">+ دسته‌بندی جدید</button>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal facet">
+    <div class="modal-head"><h3 id="mTitle">ویرایش دسته‌بندی</h3><button id="mClose" type="button">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>نام دسته‌بندی</label><input class="input" id="fName" maxlength="100"></div>
+
+      <div class="field">
+        <label>عکس دسته‌بندی</label>
+        <div class="img-row">
+          <div class="thumb" id="fImgPrev">—</div>
+          <label class="btn btn-ghost upload">انتخاب عکس<input type="file" id="fImg" accept="image/*"></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>توضیح کوتاه زیر اسم (صفحه اصلی) <em id="cShort">۰/۱۲۰</em></label>
+        <input class="input" id="fShort" maxlength="120" placeholder="مثلاً پک‌های آماده برای مهمونی ۱۰ تا ۲۰ نفره">
+      </div>
+
+      <div class="group-title">سئو (گوگل)</div>
+      <div class="field">
+        <label>عنوان گوگل <em id="cMT">۰/۷۰</em></label>
+        <input class="input" id="fMT" maxlength="70" placeholder="خالی بماند = عنوان خودکار">
+      </div>
+      <div class="field">
+        <label>توضیح گوگل <em id="cMD">۰/۱۶۰</em></label>
+        <textarea id="fMD" maxlength="160" style="min-height:64px" placeholder="خالی بماند = توضیح خودکار"></textarea>
+      </div>
+      <div class="field">
+        <label>متن سئو (پایین صفحه‌ی دسته‌بندی)</label>
+        <textarea class="big" id="fSeo" placeholder="۲۰۰ تا ۴۰۰ کلمه‌ی منحصربه‌فرد درباره‌ی این دسته…"></textarea>
+        <div class="hint">پاراگراف‌ها را با یک خط خالی جدا کنید. برای تیتر کوچک، ابتدای خط <code>## </code> بگذارید. برای لینک: <code>[متن لینک](/product/نام-محصول/)</code></div>
+      </div>
+
+      <div class="group-title">پیشرفته</div>
+      <div class="field" id="slugBox">
+        <label>آدرس صفحه (slug)</label>
+        <input class="input" id="fSlug" readonly>
+        <label class="check"><input type="checkbox" id="slugUnlock"> تغییر دستی آدرس</label>
+        <div class="hint warn" id="slugWarn" style="display:none">با تغییر آدرس، لینک قبلی این دسته از کار می‌افتد و گوگل آن را ۴۰۴ می‌بیند. فقط در صورت ضرورت تغییر دهید.</div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="fActive"> فعال (در سایت نمایش داده می‌شود)</label>
+        <div class="hint warn" id="activeNote" style="display:none"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="mCancel" type="button">انصراف</button>
+      <button class="btn btn-primary" id="mSave" type="button">ذخیره تغییرات</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_ORIGIN="https://api.firouzehco.com";
+const AUTH_BASE=`${API_ORIGIN}/api/auth`;
+const API_BASE=`${API_ORIGIN}/api/products`;
+const LOGIN_PAGE="admin-login.html";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+const abs=p=>!p?'':(p.startsWith('http')?p:API_ORIGIN+p);
+
+/* ---- auth ---- */
+const getAccess=()=>localStorage.getItem('admin_access_token');
+const getRefresh=()=>localStorage.getItem('admin_refresh_token');
+function goLogin(){['admin_access_token','admin_refresh_token','admin_user'].forEach(k=>localStorage.removeItem(k));location.href=LOGIN_PAGE}
+async function refreshToken(){
+  const refresh=getRefresh(); if(!refresh) return false;
+  try{
+    const r=await fetch(`${AUTH_BASE}/refresh/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh})});
+    if(!r.ok) return false;
+    const d=await r.json(); if(!d.access) return false;
+    localStorage.setItem('admin_access_token',d.access); return true;
+  }catch(_){return false}
+}
+async function apiFetch(url,opt={},retry=false){
+  const h=Object.assign({},opt.headers||{});
+  if(getAccess()) h['Authorization']=`Bearer ${getAccess()}`;
+  const res=await fetch(url,{...opt,headers:h});
+  if(res.status===401&&!retry){ if(await refreshToken()) return apiFetch(url,opt,true); goLogin(); return null }
+  return res;
+}
+function errText(e){
+  if(!e) return 'عملیات با خطا مواجه شد.';
+  if(e.detail) return e.detail;
+  const v=Object.values(e).flat().map(x=>typeof x==='string'?x:JSON.stringify(x));
+  return v.join(' — ')||'عملیات با خطا مواجه شد.';
+}
+async function api(path,method='GET',body=null,isForm=false){
+  try{
+    const headers=(body&&!isForm)?{'Content-Type':'application/json'}:{};
+    const res=await apiFetch(API_BASE+path,{method,headers,body:body?(isForm?body:JSON.stringify(body)):undefined});
+    if(!res) return null;
+    if(!res.ok){ const e=await res.json().catch(()=>({})); toast(errText(e),true); return null }
+    return res.status===204?{}:await res.json();
+  }catch(e){ console.error(e); toast('خطا در ارتباط با سرور.',true); return null }
+}
+let tt;
+function toast(m,err=false){const t=$('toast');t.textContent=m;t.className='toast show'+(err?' error':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',3200)}
+
+/* ---- list ---- */
+let cats=[];
+async function load(){
+  const d=await api('/categories/');
+  if(!d){ $('list').innerHTML='<div class="empty">خطا در دریافت دسته‌بندی‌ها</div>'; return }
+  cats=(Array.isArray(d)?d:(d.results||[])).sort((a,b)=>a.sort_order-b.sort_order);
+  render();
+}
+function render(){
+  const list=$('list');
+  if(!cats.length){ list.innerHTML='<div class="empty">هنوز دسته‌بندی‌ای ساخته نشده؛ با دکمه‌ی «دسته‌بندی جدید» شروع کنید.</div>'; return }
+  list.innerHTML=cats.map((c,i)=>`
+    <div class="row facet ${c.is_active?'':'off'}" draggable="true" data-id="${c.id}" style="--facet:10px">
+      <span class="grip" title="بکشید">⋮⋮</span>
+      <span class="pos">${fa(i+1)}</span>
+      ${c.image?`<img class="thumb" src="${esc(abs(c.image))}" alt="">`:'<div class="thumb">بدون عکس</div>'}
+      <div class="info">
+        <b>${esc(c.name)}</b>
+        <small>${c.short_description?esc(c.short_description):'بدون توضیح کوتاه'}</small>
+        <div class="tags">
+          <span class="pill">${fa(c.products_count)} محصول فعال</span>
+          <span class="pill ${c.is_active?'on':'off'}">${c.is_active?'فعال':'خاموش'}</span>
+          ${(c.seo_text||'').trim()?'<span class="pill on">متن سئو دارد</span>':'<span class="pill warn">بدون متن سئو</span>'}
+        </div>
+      </div>
+      <div class="mv">
+        <button class="icon-btn" data-mv="-1" ${i===0?'disabled':''} title="بالا">▲</button>
+        <button class="icon-btn" data-mv="1" ${i===cats.length-1?'disabled':''} title="پایین">▼</button>
+      </div>
+      <button class="icon-btn" data-edit title="ویرایش">✎</button>
+    </div>`).join('');
+}
+
+/* ---- ordering ---- */
+async function saveOrder(){
+  const r=await api('/categories/reorder/','POST',{ids:cats.map(c=>c.id)});
+  if(r) toast('ترتیب ذخیره شد'); else load();
+}
+const list=$('list');
+list.addEventListener('click',e=>{
+  const row=e.target.closest('.row'); if(!row) return;
+  const id=row.dataset.id;
+  if(e.target.closest('[data-edit]')) return openModal(cats.find(c=>c.id===id));
+  const mv=e.target.closest('[data-mv]');
+  if(mv){
+    const i=cats.findIndex(c=>c.id===id), j=i+Number(mv.dataset.mv);
+    if(j<0||j>=cats.length) return;
+    [cats[i],cats[j]]=[cats[j],cats[i]]; render(); saveOrder();
+  }
+});
+let dragEl=null;
+list.addEventListener('dragstart',e=>{const r=e.target.closest('.row');if(!r)return;dragEl=r;r.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',r.dataset.id)});
+list.addEventListener('dragover',e=>{
+  if(!dragEl) return; e.preventDefault();
+  const others=[...list.querySelectorAll('.row:not(.dragging)')];
+  const after=others.find(r=>e.clientY<r.getBoundingClientRect().top+r.offsetHeight/2);
+  after?list.insertBefore(dragEl,after):list.appendChild(dragEl);
+});
+list.addEventListener('dragend',()=>{
+  if(!dragEl) return; dragEl.classList.remove('dragging'); dragEl=null;
+  const ids=[...list.querySelectorAll('.row')].map(r=>r.dataset.id);
+  if(ids.join()===cats.map(c=>c.id).join()) return;
+  cats=ids.map(id=>cats.find(c=>c.id===id)); render(); saveOrder();
+});
+
+/* ---- modal ---- */
+let editing=null, imgFile=null;
+function counter(inp,out,max){const f=()=>$(out).textContent=`${fa($(inp).value.length)}/${fa(max)}`;$(inp).addEventListener('input',f);f()}
+counter('fShort','cShort',120);counter('fMT','cMT',70);counter('fMD','cMD',160);
+function openModal(c){
+  editing=c||null; imgFile=null; $('fImg').value='';
+  $('mTitle').textContent=c?'ویرایش دسته‌بندی':'دسته‌بندی جدید';
+  $('fName').value=c?c.name:'';
+  $('fShort').value=c?(c.short_description||''):'';
+  $('fMT').value=c?(c.meta_title||''):'';
+  $('fMD').value=c?(c.meta_description||''):'';
+  $('fSeo').value=c?(c.seo_text||''):'';
+  $('fImgPrev').innerHTML=c&&c.image?`<img src="${esc(abs(c.image))}" style="width:100%;height:100%;object-fit:cover;border-radius:9px" alt="">`:'—';
+  $('slugBox').style.display=c?'flex':'none';
+  $('fSlug').value=c?c.slug:''; $('fSlug').readOnly=true;
+  $('slugUnlock').checked=false; $('slugWarn').style.display='none';
+  const act=$('fActive'), note=$('activeNote');
+  act.checked=c?c.is_active:true; act.disabled=false; note.style.display='none';
+  if(c&&c.is_active&&c.products_count>0){
+    act.disabled=true; note.style.display='block';
+    note.textContent=`این دسته ${fa(c.products_count)} محصول فعال دارد؛ برای خاموش کردنش اول محصولاتش را غیرفعال یا به دسته‌ی دیگری منتقل کنید.`;
+  }
+  ['fShort','fMT','fMD'].forEach(id=>$(id).dispatchEvent(new Event('input')));
+  $('overlay').classList.add('open');
+}
+const closeModal=()=>$('overlay').classList.remove('open');
+$('mClose').onclick=closeModal; $('mCancel').onclick=closeModal;
+$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closeModal()});
+$('addBtn').onclick=()=>openModal(null);
+$('slugUnlock').addEventListener('change',e=>{$('fSlug').readOnly=!e.target.checked;$('slugWarn').style.display=e.target.checked?'block':'none'});
+$('fImg').addEventListener('change',e=>{
+  imgFile=e.target.files[0]||null;
+  if(imgFile) $('fImgPrev').innerHTML=`<img src="${URL.createObjectURL(imgFile)}" style="width:100%;height:100%;object-fit:cover;border-radius:9px" alt="">`;
+});
+$('mSave').addEventListener('click',async()=>{
+  const name=$('fName').value.trim();
+  if(!name){toast('نام دسته‌بندی را وارد کنید',true);return}
+  const fd=new FormData();
+  fd.append('name',name);
+  fd.append('short_description',$('fShort').value.trim());
+  fd.append('meta_title',$('fMT').value.trim());
+  fd.append('meta_description',$('fMD').value.trim());
+  fd.append('seo_text',$('fSeo').value.trim());
+  fd.append('is_active',$('fActive').checked?'true':'false');
+  if(imgFile) fd.append('image',imgFile);
+  if(editing&&$('slugUnlock').checked){
+    const s=$('fSlug').value.trim();
+    if(s&&s!==editing.slug) fd.append('slug',s);
+  }
+  const btn=$('mSave'); btn.disabled=true; btn.textContent='در حال ذخیره…';
+  const r=editing?await api(`/categories/${editing.id}/`,'PATCH',fd,true):await api('/categories/','POST',fd,true);
+  btn.disabled=false; btn.textContent='ذخیره تغییرات';
+  if(!r) return;
+  toast(editing?'تغییرات ذخیره شد':'دسته‌بندی ساخته شد');
+  closeModal(); await load();
+});
+$('logoutBtn').addEventListener('click',goLogin);
+
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
+(function init(){ if(!getAccess()){goLogin();return} load(); })();
+</script>
+</body>
+</html>
