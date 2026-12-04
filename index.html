@@ -2865,6 +2865,12 @@
    cursor: pointer;
    line-height: 1;
  }
+
+   .category-card{position:relative}
+.category-card strong a{color:inherit;text-decoration:none}
+.category-card strong a::after{content:"";position:absolute;inset:0;border-radius:12px;z-index:1}
+.category-card strong a:focus-visible{outline:3px solid var(--secondary-color);outline-offset:-3px}
+.category-card:hover .category-button{background:var(--secondary-color);transform:translateY(-2px)}
 </style>
 </head>
 <body>
@@ -3790,17 +3796,18 @@
          return;
        }
        grid.innerHTML = cats.map(c => `
-         <div class="category-card">
-           <div class="image-placeholder">
-             ${c.image
-               ? `<img src="${toAbsoluteMediaUrl(c.image)}" alt="${c.name}" loading="lazy">`
-               : `<i class="fas fa-utensils" style="font-size:2.2rem;color:var(--primary-color);"></i>`
-             }
-           </div>
-           <strong>${c.name}</strong>
-           <a href="/category/${encodeURIComponent(c.slug)}/" class="category-button">مشاهده محصولات</a>
-         </div>
-       `).join('');
+  <div class="category-card">
+    <div class="image-placeholder">
+      ${c.image
+        ? `<img src="${toAbsoluteMediaUrl(c.image)}" alt="${utils.escapeHTML(c.name)}" loading="lazy">`
+        : `<i class="fas fa-utensils" style="font-size:2.2rem;color:var(--primary-color);"></i>`
+      }
+    </div>
+    <strong><a href="/category/${encodeURIComponent(c.slug)}/">${utils.escapeHTML(c.name)}</a></strong>
+    ${c.short_description ? `<p>${utils.escapeHTML(c.short_description)}</p>` : ''}
+    <span class="category-button" aria-hidden="true">مشاهده محصولات</span>
+  </div>
+`).join('');
      }catch(e){
        console.error('خطا در دریافت دسته‌بندی‌ها:', e);
        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#D32F2F;">خطا در دریافت دسته‌بندی‌ها از سرور</p>';
