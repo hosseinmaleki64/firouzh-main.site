@@ -498,9 +498,9 @@ def home_category(c):
     short_html = f'<p>{esc(short)}</p>' if short else ""
     return ('<div class="category-card">'
             f'<div class="image-placeholder">{img}</div>'
-            f'<strong>{esc(c["name"])}</strong>'
+            f'<strong><a href="{esc(c["_path"])}">{esc(c["name"])}</a></strong>'
             f'{short_html}'
-            f'<a href="{esc(c["_path"])}" class="category-button">مشاهده محصولات</a>'
+            '<span class="category-button" aria-hidden="true">مشاهده محصولات</span>'
             '</div>')
 
 
