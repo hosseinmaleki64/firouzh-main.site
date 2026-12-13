@@ -1194,6 +1194,82 @@
       justify-content: center;
     }
 
+    /* ===== سوال و جواب + تگ‌های محصول ===== */
+    .product-faq {
+      background: var(--background-color);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+    .product-faq h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 0 0 1rem;
+    }
+    .faq-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1.2rem;
+    }
+    .faq-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(38, 166, 154, 0.1);
+      color: var(--secondary-color);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a.faq-tag:hover { background: rgba(38, 166, 154, 0.2); }
+    .faq-tag.price { background: var(--primary-color); color: #fff; }
+    .faq-tag.vip { background: linear-gradient(135deg, #F6D365, #E0A82E); color: #5a3b00; }
+    .faq-group {
+      border: 1px solid var(--neutral-color);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .faq-group > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+      background: #f8fafa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-group > summary::-webkit-details-marker { display: none; }
+    .faq-group > summary::after {
+      content: '+';
+      font-size: 1.4rem;
+      color: var(--primary-color);
+      line-height: 1;
+    }
+    .faq-group[open] > summary::after { content: '−'; }
+    .faq-body { padding: 6px 16px 12px; }
+    .faq-item { padding: 12px 0; border-bottom: 1px dashed var(--neutral-color); }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-item h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 0 0 6px;
+    }
+    .faq-item p { margin: 0; line-height: 1.9; white-space: pre-line; }
+    @media (max-width: 576px) {
+      .product-faq { padding: 1rem; }
+      .product-faq h2 { font-size: 1.3rem; }
+      .faq-tag { font-size: 0.8rem; padding: 5px 10px; }
+    }
+
     /* footer */
     footer {
       background: var(--gradient-start);
@@ -2337,6 +2413,8 @@
         </div>
       </div>
 
+      <section class="product-faq" id="productFaq"><h2>همه چیز درباره سالاد ماکارونی</h2><div class="faq-tags"><a class="faq-tag" href="/category/%D9%81%DB%8C%D9%86%DA%AF%D8%B1-%D9%81%D9%88%D8%AF/"><i class="fas fa-layer-group"></i> فینگر فود</a><span class="faq-tag price"><i class="fas fa-tag"></i> ۱۵۰٬۰۰۰ تومان</span></div></section>
+
       <!--SEO:PRODUCT-->
 <section class="seo-block">
 <h2>درباره سالاد ماکارونی</h2>
@@ -3019,6 +3097,54 @@
       elements.userProfile.href = `login.html?redirect=${encodeURIComponent(currentPath + queryString)}`;
     }
 
+    // ============ تگ‌ها + سوال و جواب ============
+    function faqServesText(min, max) {
+      const a = Number(min) || 0, b = Number(max) || 0;
+      if (a && b && a !== b) return `${toFa(a)} تا ${toFa(b)} نفر`;
+      const v = a || b;
+      return v ? `${toFa(v)} نفر` : '';
+    }
+
+    function renderProductFaq(product) {
+      const box = document.getElementById('productFaq');
+      if (!box) return;
+
+      const tags = [];
+      if (product.is_vip) {
+        tags.push('<span class="faq-tag vip"><i class="fas fa-crown"></i> محصول ویژه VIP</span>');
+      }
+      if (product.category) {
+        tags.push(`<a class="faq-tag" href="/category/${encodeURIComponent(product.category.slug)}/"><i class="fas fa-layer-group"></i> ${escapeHTML(String(product.category.name))}</a>`);
+      }
+      tags.push(`<span class="faq-tag price"><i class="fas fa-tag"></i> ${toFa(product.final_price)} تومان</span>`);
+      const serves = faqServesText(product.serves_min, product.serves_max);
+      if (serves) {
+        tags.push(`<span class="faq-tag"><i class="fas fa-users"></i> مناسب برای ${serves}</span>`);
+      }
+      if (product.shelf_life) {
+        tags.push(`<span class="faq-tag"><i class="fas fa-clock"></i> ماندگاری: ${escapeHTML(String(product.shelf_life))}</span>`);
+      }
+      if (product.order_lead_days !== null && product.order_lead_days !== undefined && product.order_lead_days !== '') {
+        const d = Number(product.order_lead_days);
+        tags.push(`<span class="faq-tag"><i class="fas fa-calendar-check"></i> ${d > 0 ? 'سفارش از ' + toFa(d) + ' روز قبل' : 'سفارش در همان روز'}</span>`);
+      }
+
+      let html = `<h2>همه چیز درباره ${escapeHTML(String(product.name))}</h2>` +
+                 `<div class="faq-tags">${tags.join('')}</div>`;
+
+      (product.faq_sections || []).forEach((sec, i) => {
+        html += `<details class="faq-group"${i === 0 ? ' open' : ''}>` +
+                `<summary>${escapeHTML(String(sec.title))}</summary><div class="faq-body">` +
+                sec.items.map(it =>
+                  `<div class="faq-item"><h3>${escapeHTML(String(it.question))}</h3><p>${escapeHTML(String(it.answer))}</p></div>`
+                ).join('') +
+                `</div></details>`;
+      });
+
+      box.innerHTML = html;
+      box.style.display = 'block';
+    }
+
     // ============ Load Product Detail ============
     async function loadProductDetail() {
       const params = new URLSearchParams(window.location.search);
@@ -3124,6 +3250,7 @@
           thumbnailsContainer.innerHTML = '';
         }
 
+        renderProductFaq(product);
         loadComplementaryProducts(product);
         loadAlsoViewedProducts(product);
 
