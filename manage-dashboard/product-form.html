@@ -251,6 +251,11 @@
     <div class="layout">
 
       <div class="form-col">
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-tab="basic">اطلاعات پایه</button>
+          <button type="button" class="tab-btn" data-tab="full">مشخصات کامل محصول</button>
+        </div>
+        <div class="tab-pane active" data-pane="basic">
 
         <!-- ۱. اطلاعات پایه -->
         <div class="card facet">
@@ -373,6 +378,57 @@
           </div>
         </div>
 
+        </div>
+
+        <div class="tab-pane" data-pane="full">
+
+          <div class="card facet">
+            <h2><span class="num">۷</span>ویژگی‌ها و تگ‌ها<span class="optional-tag">اختیاری</span></h2>
+            <p class="sub">این موارد به‌صورت نشان‌های کوچک بالای سوال‌وجواب‌ها در صفحه محصول نمایش داده می‌شوند</p>
+            <label class="fq-check"><input type="checkbox" id="pVip"> این محصول VIP است</label>
+            <div class="grid-2">
+              <div class="field">
+                <label>مناسب برای حداقل چند نفر</label>
+                <input class="input" type="number" id="pServesMin" min="1" placeholder="مثلاً 2">
+              </div>
+              <div class="field">
+                <label>مناسب برای حداکثر چند نفر</label>
+                <input class="input" type="number" id="pServesMax" min="1" placeholder="مثلاً 4">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>مدت ماندگاری</label>
+                <input class="input" id="pShelfLife" maxlength="60" placeholder="مثلاً ۲ روز در یخچال">
+              </div>
+              <div class="field">
+                <label>سفارش از چند روز قبل</label>
+                <input class="input" type="number" id="pOrderLead" min="0" placeholder="مثلاً 1">
+              </div>
+            </div>
+          </div>
+
+          <div class="card facet">
+            <h2><span class="num">۸</span>سوال و جواب‌های محصول<span class="optional-tag">اختیاری</span></h2>
+            <p class="sub">روی هر بخش بزن تا سوال‌هایش باز شود</p>
+            <div id="faqEditorMount"></div>
+          </div>
+
+          <div class="card facet">
+            <h2><span class="num">۹</span>تنظیمات سئو<span class="optional-tag">اختیاری</span></h2>
+            <p class="sub">اگر خالی بماند، سایت خودکار از اسم و توضیح محصول می‌سازد</p>
+            <div class="field">
+              <label>عنوان سئو (حداکثر ۷۰ کاراکتر)</label>
+              <input class="input" id="pMetaTitle" maxlength="70">
+            </div>
+            <div class="field">
+              <label>توضیح سئو (حداکثر ۱۶۰ کاراکتر)</label>
+              <textarea id="pMetaDesc" maxlength="160"></textarea>
+            </div>
+          </div>
+
+        </div>
+
         <div class="actions-bar">
           <a href="products.html" class="btn btn-ghost">انصراف</a>
           <div class="actions-right">
@@ -409,6 +465,7 @@
 </main>
 
 <div class="toast" id="toast"></div>
+<script src="faq-editor.js"></script>
 
 <script>
 /* =========================================================
@@ -738,6 +795,10 @@ function resetForm(){
   makeTagInput('rawBox','rawInput','rawAddBtn', rawMaterials, updatePreview);
   makeTagInput('compBox','compInput','compAddBtn', components, updatePreview);
   stagedImages = []; renderImgGrid();
+  ['pMetaTitle','pMetaDesc','pServesMin','pServesMax','pShelfLife','pOrderLead'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('pVip').checked = false;
+  faq.reset();
+  FaqEditor.showTab(document.querySelector('.form-col'), 'basic');
   ['fieldName','fieldPrice','fieldCategory','fieldNewCategory'].forEach(id=>setError(id,false));
   updatePreview();
   // بعد از ثبت موفق، دسته‌بندی‌ها رو دوباره می‌گیریم چون ممکنه یه دسته‌بندی جدید ساخته شده باشه
@@ -768,6 +829,14 @@ document.getElementById('productForm').addEventListener('submit', async (e)=>{
   fd.append('raw_materials', JSON.stringify(rawMaterials));
   fd.append('components', JSON.stringify(components));
   fd.append('is_active', 'true');
+  fd.append('meta_title', document.getElementById('pMetaTitle').value.trim());
+  fd.append('meta_description', document.getElementById('pMetaDesc').value.trim());
+  fd.append('is_vip', document.getElementById('pVip').checked ? 'true' : 'false');
+  fd.append('serves_min', document.getElementById('pServesMin').value);
+  fd.append('serves_max', document.getElementById('pServesMax').value);
+  fd.append('shelf_life', document.getElementById('pShelfLife').value.trim());
+  fd.append('order_lead_days', document.getElementById('pOrderLead').value);
+  fd.append('faq_items', JSON.stringify(faq.getItems()));
   if(usingNewCategory){
     fd.append('new_category_name', document.getElementById('pNewCategoryName').value.trim());
     if(stagedNewCategoryImageFile){
@@ -839,6 +908,13 @@ document.getElementById('installBtn')?.addEventListener('click', async () => {
   deferredPrompt = null;
   document.getElementById('installBtn').style.display = 'none';
 });
+
+const faq = FaqEditor.mount(document.getElementById('faqEditorMount'), {
+  apiBase: API_BASE,
+  getName: () => document.getElementById('pName').value.trim()
+});
+FaqEditor.initTabs(document.querySelector('.form-col'));
+document.getElementById('pName').addEventListener('input', () => faq.refreshName());
 
 /* ---------------- Init ---------------- */
 loadCategories();
