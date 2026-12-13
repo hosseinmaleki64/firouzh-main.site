@@ -281,7 +281,7 @@
   }
   .overlay.open{display:flex;}
   .modal{
-    background:var(--surface);width:100%;max-width:560px;box-shadow:var(--shadow-md);
+    background:var(--surface);width:100%;max-width:760px;box-shadow:var(--shadow-md);
     max-height:90vh;display:flex;flex-direction:column;
   }
   .modal-head{
@@ -400,8 +400,8 @@
           <span>محصولات غیرفعال</span>
         </div>
       </div>
-      <a class="add-product-btn facet" href="product-form.html">
       <a class="add-product-btn facet" href="products-categories.html" style="background:var(--turq-darker)">مدیریت دسته‌بندی‌ها</a>
+      <a class="add-product-btn facet" href="product-form.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         افزودن محصول جدید
       </a>
@@ -532,6 +532,11 @@
       <button id="closeEdit">✕</button>
     </div>
     <div class="modal-body">
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="basic">اطلاعات پایه</button>
+        <button type="button" class="tab-btn" data-tab="full">مشخصات کامل محصول</button>
+      </div>
+      <div class="tab-pane active" data-pane="basic">
       <div class="field">
         <label>نام محصول</label>
         <input class="input" id="editName">
@@ -620,6 +625,22 @@
           <span id="editActiveLabel" style="font-size:12.5px;font-weight:600">فعال (در سایت نمایش داده می‌شود)</span>
         </div>
       </div>
+      </div>
+
+      <div class="tab-pane" data-pane="full">
+        <label class="fq-check"><input type="checkbox" id="editVip"> این محصول VIP است</label>
+        <div class="grid-2">
+          <div class="field"><label>مناسب برای حداقل چند نفر</label><input class="input" type="number" id="editServesMin" min="1"></div>
+          <div class="field"><label>مناسب برای حداکثر چند نفر</label><input class="input" type="number" id="editServesMax" min="1"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>مدت ماندگاری</label><input class="input" id="editShelfLife" maxlength="60" placeholder="مثلاً ۲ روز در یخچال"></div>
+          <div class="field"><label>سفارش از چند روز قبل</label><input class="input" type="number" id="editOrderLead" min="0"></div>
+        </div>
+        <div id="editFaqMount"></div>
+        <div class="field"><label>عنوان سئو (حداکثر ۷۰ کاراکتر)</label><input class="input" id="editMetaTitle" maxlength="70"></div>
+        <div class="field"><label>توضیح سئو (حداکثر ۱۶۰ کاراکتر)</label><textarea id="editMetaDesc" maxlength="160"></textarea></div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-danger" id="deactivateBtn">غیرفعال کردن محصول</button>
@@ -632,6 +653,8 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<script src="faq-editor.js"></script>
 
 <script>
 /* =========================================================
@@ -1171,6 +1194,15 @@ function openEditModal(id){
   document.getElementById('editDiscount').value = prod.discount_percent ?? 0;
   document.getElementById('editWeightValue').value = prod.weight_value ?? '';
   document.getElementById('editWeightUnit').value = prod.weight_unit ?? '';
+  document.getElementById('editVip').checked = !!prod.is_vip;
+  document.getElementById('editServesMin').value = prod.serves_min ?? '';
+  document.getElementById('editServesMax').value = prod.serves_max ?? '';
+  document.getElementById('editShelfLife').value = prod.shelf_life || '';
+  document.getElementById('editOrderLead').value = prod.order_lead_days ?? '';
+  document.getElementById('editMetaTitle').value = prod.meta_title || '';
+  document.getElementById('editMetaDesc').value = prod.meta_description || '';
+  editFaq.setItems(prod.faq_items || []);
+  FaqEditor.showTab(overlay, 'basic');
   activeTrack.classList.toggle('on', editingActiveState);
   document.getElementById('editActiveLabel').textContent = editingActiveState ? 'فعال (در سایت نمایش داده می‌شود)' : 'غیرفعال (در سایت مخفی است)';
 
@@ -1211,6 +1243,14 @@ document.getElementById('saveEdit').addEventListener('click', async ()=>{
   fd.append('raw_materials', JSON.stringify(state.editingRaw));
   fd.append('components', JSON.stringify(state.editingComp));
   fd.append('is_active', editingActiveState ? 'true' : 'false');
+  fd.append('meta_title', document.getElementById('editMetaTitle').value.trim());
+  fd.append('meta_description', document.getElementById('editMetaDesc').value.trim());
+  fd.append('is_vip', document.getElementById('editVip').checked ? 'true' : 'false');
+  fd.append('serves_min', document.getElementById('editServesMin').value);
+  fd.append('serves_max', document.getElementById('editServesMax').value);
+  fd.append('shelf_life', document.getElementById('editShelfLife').value.trim());
+  fd.append('order_lead_days', document.getElementById('editOrderLead').value);
+  fd.append('faq_items', JSON.stringify(editFaq.getItems()));
 
   if(useNewCat){
     fd.append('new_category_name', document.getElementById('editNewCatName').value.trim());
@@ -1268,6 +1308,12 @@ document.getElementById('installBtn')?.addEventListener('click', async () => {
 });
 
 /* ---------------- Init ---------------- */
+const editFaq = FaqEditor.mount(document.getElementById('editFaqMount'), {
+  apiBase: API_BASE,
+  getName: () => document.getElementById('editName').value.trim()
+});
+FaqEditor.initTabs(overlay);
+document.getElementById('editName').addEventListener('input', () => editFaq.refreshName());
 (async function init(){
   if(!getAccess()){
     goToLogin();
