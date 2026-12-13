@@ -332,7 +332,7 @@ def product_seo_block(p, cat, extra):
         parts.append(render_text(text))
     parts.append(f"<h3>مشخصات {esc(name)}</h3>")
     parts.append(table)
-    faq = render_faq(extra.get("faq"), f"سوالات متداول درباره {name}")
+    faq = "" if p.get("faq_sections") else render_faq(extra.get("faq"), f"سوالات متداول درباره {name}")
     if faq:
         parts.append(faq)
     parts.append(order_paragraph(name))
@@ -351,6 +351,66 @@ def list_seo_block(name, extra):
 
 
 # ---------------------------------------------------------------- product page
+
+# ---------------------------------------------------------------- product FAQ (تگ‌ها + سوال‌وجواب)
+
+def serves_text(mn, mx):
+    try:
+        a, b = int(mn or 0), int(mx or 0)
+    except (TypeError, ValueError):
+        return ""
+    if a and b and a != b:
+        return f"{fa(a)} تا {fa(b)} نفر"
+    v = a or b
+    return f"{fa(v)} نفر" if v else ""
+
+
+def product_faq_html(p, cat):
+    """همان ساختاری که product.html با جاوااسکریپت می‌سازد؛ اینجا داخل HTML استاتیک نوشته می‌شود."""
+    name = p["name"]
+    _, final, _ = prices(p)
+    tags = []
+    if p.get("is_vip"):
+        tags.append('<span class="faq-tag vip"><i class="fas fa-crown"></i> محصول ویژه VIP</span>')
+    if cat:
+        tags.append(f'<a class="faq-tag" href="{esc(cat["_path"])}"><i class="fas fa-layer-group"></i> {esc(cat["name"])}</a>')
+    tags.append(f'<span class="faq-tag price"><i class="fas fa-tag"></i> {toman(final)}</span>')
+    serves = serves_text(p.get("serves_min"), p.get("serves_max"))
+    if serves:
+        tags.append(f'<span class="faq-tag"><i class="fas fa-users"></i> مناسب برای {serves}</span>')
+    if p.get("shelf_life"):
+        tags.append(f'<span class="faq-tag"><i class="fas fa-clock"></i> ماندگاری: {esc(p["shelf_life"])}</span>')
+    lead = p.get("order_lead_days")
+    if lead not in (None, ""):
+        try:
+            d = int(lead)
+        except (TypeError, ValueError):
+            d = 0
+        label = f"سفارش از {fa(d)} روز قبل" if d > 0 else "سفارش در همان روز"
+        tags.append(f'<span class="faq-tag"><i class="fas fa-calendar-check"></i> {label}</span>')
+
+    out = f'<h2>همه چیز درباره {esc(name)}</h2><div class="faq-tags">{"".join(tags)}</div>'
+    for i, sec in enumerate(p.get("faq_sections") or []):
+        items = "".join(
+            f'<div class="faq-item"><h3>{esc(it.get("question"))}</h3><p>{esc(it.get("answer"))}</p></div>'
+            for it in (sec.get("items") or []))
+        out += (f'<details class="faq-group"{" open" if i == 0 else ""}>'
+                f'<summary>{esc(sec.get("title"))}</summary><div class="faq-body">{items}</div></details>')
+    return out
+
+
+def faq_ld(p):
+    qa = []
+    for sec in p.get("faq_sections") or []:
+        for it in sec.get("items") or []:
+            q, a = (it.get("question") or "").strip(), (it.get("answer") or "").strip()
+            if q and a:
+                qa.append({"@type": "Question", "name": q,
+                           "acceptedAnswer": {"@type": "Answer", "text": a}})
+    if not qa:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}
+
 
 def related_card(p):
     imgs = p.get("images") or []
@@ -374,9 +434,10 @@ def build_product(tpl, p, cat, related, extra=None):
 
     meta_desc = (p.get("meta_description") or "").strip()
     if not meta_desc:
-        meta_desc = f"سفارش آنلاین {name} در تبریز؛ قیمت {toman(final)}. " + (desc_txt or f"از محصولات {cat_name} فیروزه با ارسال سریع.")
+        first_ans = next((it["answer"] for sec in (p.get("faq_sections") or []) for it in (sec.get("items") or [])), "")
+        meta_desc = f"سفارش آنلاین {name} در تبریز؛ قیمت {toman(final)}. " + (desc_txt or first_ans or f"از محصولات {cat_name} فیروزه با ارسال سریع.")
     meta_desc = trim(meta_desc)
-    title = f"{name} | سفارش آنلاین در تبریز | فیروزه"
+    title = (p.get("meta_title") or "").strip() or f"{name} | سفارش آنلاین در تبریز | فیروزه"
     main_img = imgs[0][0] if imgs else SITE + "/image1/logo.png"
     main_alt = (imgs[0][1] if imgs else "") or name
 
@@ -400,10 +461,14 @@ def build_product(tpl, p, cat, related, extra=None):
     if imgs:
         prod_ld["image"] = [u for u, _ in imgs]
     crumbs = [("خانه", "/"), (cat_name, cat_path), (name, p["_path"])]
+    schemas = [prod_ld, breadcrumb_ld(crumbs)]
+    _faq = faq_ld(p)
+    if _faq:
+        schemas.append(_faq)
 
     s = strip_head_seo(tpl)
     s = insert_head(s, head_block(title, meta_desc, canon, main_img,
-                                  [prod_ld, breadcrumb_ld(crumbs)],
+                                  schemas,
                                   js_var=f'<script>window.PRODUCT_ID="{esc(p["id"])}";</script>\n'))
 
     s = rep(s, r'(<h1[^>]*id="detail-title"[^>]*>)(.*?)(</h1>)',
@@ -437,6 +502,9 @@ def build_product(tpl, p, cat, related, extra=None):
         cards = "".join(related_card(r) for r in related)
         s = rep(s, r'(<div class="rec-grid" id="complementaryGrid">)(.*?)(</div>)',
                 lambda m: m.group(1) + cards + m.group(3), "#complementaryGrid")
+    s = rep(s, r'<section class="product-faq" id="productFaq"[^>]*></section>',
+            lambda m: '<section class="product-faq" id="productFaq">' + product_faq_html(p, cat) + '</section>',
+            "#productFaq")
     s = put_block(s, r'<section class="recommendations">', "PRODUCT", product_seo_block(p, cat, extra))
     return ensure_style(s)
 
@@ -802,6 +870,8 @@ def load_templates():
             problems.append(f"{LIST_TPL}: {key} پیدا نشد")
     if "window.CATEGORY_ID" not in ltpl:
         problems.append(f"{LIST_TPL}: ویرایش جاوااسکریپت (window.CATEGORY_ID) انجام نشده")
+    if 'id="productFaq"' not in ptpl:
+        WARNINGS.append(f"{PRODUCT_TPL}: بخش productFaq پیدا نشد؛ سوال‌وجواب‌ها در HTML استاتیک نمی‌آیند")
     if '<section class="recommendations">' not in ptpl:
         WARNINGS.append(f"{PRODUCT_TPL}: بخش recommendations پیدا نشد؛ بلوک توضیحات محصول گذاشته نمی‌شود")
     if '<section class="contact-section">' not in ltpl:
