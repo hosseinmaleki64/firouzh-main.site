@@ -1194,6 +1194,23 @@
       justify-content: center;
     }
 
+    /* ===== مسیر صفحه (breadcrumb) ===== */
+    .breadcrumb { margin: 0 0 4px; font-size: 0.9rem; }
+    .breadcrumb ol {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+    }
+    .breadcrumb li { display: flex; align-items: center; gap: 6px; color: var(--text-dark); }
+    .breadcrumb li + li::before { content: "‹"; color: #9CA3AF; font-size: 1.1rem; }
+    .breadcrumb a { color: var(--secondary-color); text-decoration: none; font-weight: 600; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb li[aria-current] { opacity: 0.75; }
+    
     /* ===== سوال و جواب + تگ‌های محصول ===== */
     .product-faq {
       background: var(--background-color);
@@ -2379,6 +2396,7 @@
 
   <main class="main-container">
     <section class="product-section">
+        <nav class="breadcrumb" id="breadcrumb" aria-label="مسیر صفحه"><ol><li><a href="/">خانه</a></li><li><a href="/category/%D9%BE%DA%A9-%D9%87%D8%A7%DB%8C-%D8%AF%D9%88%D9%86%D9%81%D8%B1%D9%87/">پک های دونفره</a></li><li aria-current="page">پک ویارونه</li></ol></nav>
       <div class="product-detail" id="productDetailBox">
         <div class="product-gallery">
           <img src="https://api.firouzehco.com/media/products/e609a7ea-5e51-4d78-9c8a-b93c0f9cc78b/IMG_20261104_094710_531.jpg" alt="پک ویارونه" class="product-main-image" id="detail-image" fetchpriority="high">
@@ -3097,6 +3115,18 @@
       elements.userProfile.href = `login.html?redirect=${encodeURIComponent(currentPath + queryString)}`;
     }
 
+    function renderBreadcrumb(product) {
+      const nav = document.getElementById('breadcrumb');
+      if (!nav) return;
+      const catName = product.category ? product.category.name : 'محصولات';
+      const catHref = product.category ? `/category/${encodeURIComponent(product.category.slug)}/` : '/finger-food.html';
+      nav.innerHTML = '<ol>' +
+        '<li><a href="/">خانه</a></li>' +
+        `<li><a href="${catHref}">${escapeHTML(String(catName))}</a></li>` +
+        `<li aria-current="page">${escapeHTML(String(product.name))}</li>` +
+        '</ol>';
+    }
+    
     // ============ تگ‌ها + سوال و جواب ============
     function faqServesText(min, max) {
       const a = Number(min) || 0, b = Number(max) || 0;
@@ -3249,7 +3279,7 @@
           mainImage.alt = product.name + ' - تصویر اصلی';
           thumbnailsContainer.innerHTML = '';
         }
-
+        renderBreadcrumb(product);
         renderProductFaq(product);
         loadComplementaryProducts(product);
         loadAlsoViewedProducts(product);
