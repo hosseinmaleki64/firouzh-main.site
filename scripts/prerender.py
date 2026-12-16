@@ -184,6 +184,16 @@ def breadcrumb_ld(trail):
         ],
     }
 
+def breadcrumb_html(trail):
+    parts, last = [], len(trail) - 1
+    for i, (n, u) in enumerate(trail):
+        if i == last:
+            parts.append(f'<li aria-current="page">{esc(n)}</li>')
+        else:
+            parts.append(f'<li><a href="{esc(u)}">{esc(n)}</a></li>')
+    return ('<nav class="breadcrumb" id="breadcrumb" aria-label="مسیر صفحه"><ol>'
+            + "".join(parts) + "</ol></nav>")
+
 # ---------------------------------------------------------------- template surgery
 
 def strip_head_seo(s):
@@ -502,6 +512,8 @@ def build_product(tpl, p, cat, related, extra=None):
         cards = "".join(related_card(r) for r in related)
         s = rep(s, r'(<div class="rec-grid" id="complementaryGrid">)(.*?)(</div>)',
                 lambda m: m.group(1) + cards + m.group(3), "#complementaryGrid")
+        s = rep(s, r'<nav class="breadcrumb" id="breadcrumb"[^>]*>.*?</nav>',
+            lambda m: breadcrumb_html(crumbs), "#breadcrumb")            
     s = rep(s, r'<section class="product-faq" id="productFaq"[^>]*></section>',
             lambda m: '<section class="product-faq" id="productFaq">' + product_faq_html(p, cat) + '</section>',
             "#productFaq")
