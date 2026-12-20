@@ -559,7 +559,7 @@ def build_category(tpl, c, items, extra=None):
     s = insert_head(s, head_block(title, desc, canon, img, [lst, breadcrumb_ld(crumbs)],
                                   js_var=f'<script>window.CATEGORY_ID="{esc(c["id"])}";</script>\n'))
     s = rep(s, r'(<h1[^>]*id="heroTitle"[^>]*>)(.*?)(</h1>)',
-            lambda m: m.group(1) + f'<i class="fas fa-utensils"></i> سفارش آنلاین {esc(name)} در تبریز' + m.group(3),
+            lambda m: m.group(1) + f'سفارش آنلاین <span class="hl">{esc(name)}</span> در تبریز' + m.group(3),
             "#heroTitle")
     s = rep(s, r'(<p[^>]*id="heroDesc"[^>]*>)(.*?)(</p>)',
             lambda m: m.group(1) + f'محصولات دسته‌بندی «{esc(name)}» فیروزه را با قیمت ببینید و سفارش دهید؛ ارسال سریع در تبریز و شهرستان‌های اطراف.' + m.group(3),
