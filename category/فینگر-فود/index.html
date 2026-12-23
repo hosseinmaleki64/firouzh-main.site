@@ -381,42 +381,28 @@
       margin: 0 auto;
       padding: 24px;
     }
-    .hero-section {
-      text-align: center;
-      margin-bottom: 40px;
-      padding: 30px 20px;
-      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-      border-radius: var(--border-radius);
-      color: white;
-      box-shadow: var(--card-shadow);
-      position: relative;
-      overflow: hidden;
+
+    /* ===== هدر جدید صفحه (جایگزین بنر قدیمی) ===== */
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:8px 0 26px;margin-bottom:32px;border-bottom:1px solid #E6DECF}
+    .page-head-text{flex:1;min-width:0}
+    .page-head h1{margin:0;font-size:2.6rem;line-height:1.35;font-weight:800;color:#0F3F34}
+    .page-head h1 .hl{background:linear-gradient(transparent 62%,#F2C46D 62%,#F2C46D 92%,transparent 92%);padding:0 4px}
+    .page-head p{margin:10px 0 0;max-width:620px;font-size:1rem;line-height:1.9;color:#4A5A55}
+    .page-perks{list-style:none;display:flex;flex-direction:column;gap:10px;width:250px;flex-shrink:0}
+    .page-perks li{display:flex;align-items:center;gap:10px;font-size:.9rem;color:#2B3A36}
+    .page-perks .ic{width:32px;height:32px;border-radius:10px;background:#DDEFEA;color:#1A7A6F;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.85rem}
+    .page-perks li:nth-child(2) .ic{background:#FBE9C6;color:#8A5A00}
+
+    @media (max-width:767px){
+      .page-head{flex-direction:column;align-items:stretch;gap:14px;padding-bottom:18px;margin-bottom:24px}
+      .page-head h1{font-size:1.75rem}
+      .page-head p{font-size:.9rem}
+      .page-perks{flex-direction:row;width:auto;overflow-x:auto;gap:8px;margin:0 -15px;padding:0 15px 2px}
+      .page-perks li{flex-shrink:0;height:36px;padding:0 14px;border-radius:18px;background:#DDEFEA;font-size:.8rem;white-space:nowrap}
+      .page-perks li:nth-child(2){background:#FBE9C6}
+      .page-perks .ic{display:none}
     }
-    .hero-section::before {
-      content: "";
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
-      transform: rotate(30deg);
-    }
-    .hero-section h1 {
-      font-size: 2.5rem;
-      margin-bottom: 15px;
-      font-weight: 800;
-      position: relative;
-      z-index: 1;
-    }
-    .hero-section p {
-      font-size: 1.1rem;
-      max-width: 600px;
-      margin: 0 auto;
-      opacity: 0.9;
-      position: relative;
-      z-index: 1;
-    }
+
     .featured-products {
       margin-bottom: 40px;
     }
@@ -1319,12 +1305,6 @@
         grid-template-columns: 1fr 250px;
         gap: 30px;
       }
-      .hero-section h1 {
-        font-size: 3rem;
-      }
-      .hero-section p {
-        font-size: 1.2rem;
-      }
     }
     @media (min-width: 1024px) {
       .featured-grid {
@@ -1352,12 +1332,6 @@
       }
       main {
         padding: 15px;
-      }
-      .hero-section h1 {
-        font-size: 1.8rem;
-      }
-      .hero-section p {
-        font-size: 0.95rem;
       }
       .featured-products h2, .products-section h2 {
         font-size: 1.4rem;
@@ -1581,9 +1555,16 @@
   </div>
 
   <main>
-    <section class="hero-section">
-      <h1 id="heroTitle">سفارش آنلاین <span class="hl">فینگر فود</span> در تبریز</h1>
-      <p id="heroDesc">محصولات دسته‌بندی «فینگر فود» فیروزه را با قیمت ببینید و سفارش دهید؛ ارسال سریع در تبریز و شهرستان‌های اطراف.</p>
+    <section class="page-head">
+      <div class="page-head-text">
+        <h1 id="heroTitle">سفارش آنلاین <span class="hl">فینگر فود</span> در تبریز</h1>
+        <p id="heroDesc">محصولات دسته‌بندی «فینگر فود» فیروزه را با قیمت ببینید و سفارش دهید؛ ارسال سریع در تبریز و شهرستان‌های اطراف.</p>
+      </div>
+      <ul class="page-perks">
+        <li><span class="ic"><i class="fas fa-truck-fast"></i></span> ارسال به‌موقع در تبریز و اطراف</li>
+        <li><span class="ic"><i class="fas fa-box-open"></i></span> بسته‌بندی اختصاصی</li>
+        <li><span class="ic"><i class="fas fa-bag-shopping"></i></span> سفارش آنلاین، بدون معطلی</li>
+      </ul>
     </section>
 
     <section class="featured-products">
@@ -2046,17 +2027,12 @@
     }
 
     function updateHeroForCategory(){
-      if (window.CATEGORY_ID) return;
-      if(!currentCategoryId){
-        heroTitle.innerHTML = '<i class="fas fa-utensils"></i> محصولات فینگرفود فیروزه';
-        heroDesc.textContent = 'انواع فینگرفودها و مزه‌های باکیفیت برای دورهمی‌ها و جشن‌های شما';
-        return;
-      }
+      if (window.CATEGORY_ID) return;      // صفحه‌های /category/... را اسکریپت پایتون پر کرده
+      if (!currentCategoryId) return;      // «همه محصولات»: متن پیش‌فرض HTML می‌ماند
       const cat = categoriesCache.find(c => c.id === currentCategoryId);
-      if(cat){
-        heroTitle.innerHTML = `<i class="fas fa-utensils"></i> ${cat.name}`;
-        heroDesc.textContent = `محصولات دسته‌بندی «${cat.name}» را اینجا ببینید`;
-      }
+      if (!cat) return;
+      heroTitle.innerHTML = `سفارش آنلاین <span class="hl">${cat.name}</span> در تبریز`;
+      heroDesc.textContent = `محصولات دسته‌بندی «${cat.name}» فیروزه را با قیمت ببینید و همین‌جا سفارش بدهید. ارسال سریع در تبریز و اطراف.`;
     }
 
     function mapProduct(p){
