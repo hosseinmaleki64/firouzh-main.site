@@ -2438,6 +2438,12 @@ function syncNavbarOffset(){
 }
     /* ---------------- شروع برنامه ---------------- */
     window.addEventListener('DOMContentLoaded', async function() {
+            syncNavbarOffset();
+      window.addEventListener('resize', syncNavbarOffset);
+      window.addEventListener('load', syncNavbarOffset);
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(syncNavbarOffset).observe(document.querySelector('.navbar'));
+      }
       // ۱. تنظیم redirect لاگین (مهم: قبل از هرچیز)
       setupLoginRedirect();
 
