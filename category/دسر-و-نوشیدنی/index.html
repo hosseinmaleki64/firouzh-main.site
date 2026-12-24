@@ -2315,8 +2315,21 @@
       if(firstButton) firstButton.classList.add('active');
     }
 
+
+    /* ---------------- فاصله‌ی بالای صفحه از روی ارتفاع واقعی ناوبار ---------------- */
+function syncNavbarOffset(){
+  const nav = document.querySelector('.navbar');
+  if(!nav) return;
+  document.body.style.paddingTop = (nav.offsetHeight + 10 + 20) + 'px';
+}
     /* ---------------- شروع برنامه ---------------- */
     window.addEventListener('DOMContentLoaded', async function() {
+            syncNavbarOffset();
+      window.addEventListener('resize', syncNavbarOffset);
+      window.addEventListener('load', syncNavbarOffset);
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(syncNavbarOffset).observe(document.querySelector('.navbar'));
+      }
       // ۱. تنظیم redirect لاگین (مهم: قبل از هرچیز)
       setupLoginRedirect();
 
