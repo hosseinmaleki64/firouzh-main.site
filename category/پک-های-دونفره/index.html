@@ -37,7 +37,7 @@
 
   <style>
     :root {
-      --primary-color: #26A69A;
+      --primary-color: #1B7F74;
       --secondary-color: #1A7A6F;
       --accent-color: #FF6B6B;
       --background-color: #FFFFFF;
@@ -235,7 +235,7 @@
       transition: color 0.3s;
     }
     .cart-link:hover, .profile-link:hover {
-      color: var(--primary-color);
+      color: #A8F0E6;
     }
     .cart-link:hover i, .profile-link:hover i {
       transform: scale(1.1);
@@ -334,7 +334,7 @@
       transition: color 0.2s ease;
     }
     .close-btn:hover {
-      color: var(--primary-color);
+      color: #A8F0E6;
     }
     .nav-menu {
       list-style: none;
@@ -387,7 +387,7 @@
     .page-head-text{flex:1;min-width:0}
     .page-head h1{margin:0;font-size:2.6rem;line-height:1.35;font-weight:800;color:#0F3F34}
     .page-head h1 .hl{background:linear-gradient(transparent 62%,#F2C46D 62%,#F2C46D 92%,transparent 92%);padding:0 4px}
-    .page-head p{margin:10px 0 0;max-width:620px;font-size:1rem;line-height:1.9;color:#4A5A55}
+    .page-head p{margin:10px 0 0;max-width:620px;font-size:1rem;line-height:1.9;color:#2B3A36}
     .page-perks{list-style:none;display:flex;flex-direction:column;gap:10px;width:250px;flex-shrink:0}
     .page-perks li{display:flex;align-items:center;gap:10px;font-size:.9rem;color:#2B3A36}
     .page-perks .ic{width:32px;height:32px;border-radius:10px;background:#DDEFEA;color:#1A7A6F;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.85rem}
@@ -508,7 +508,7 @@
       gap: 8px;
     }
     .add-to-cart:hover {
-      background: var(--secondary-color);
+      background: #145F56;
       transform: translateY(-2px);
     }
     .sorting-bar {
@@ -532,7 +532,7 @@
       font-family: inherit;
     }
     .sort-button.active {
-      background: #0d848f;
+      background: #0B6F79;
       color: white;
       border-color: #000101;
     }
@@ -579,7 +579,7 @@
       position: absolute;
       top: 8px;
       left: 8px;
-      background: var(--success-color);
+      background: #2E7D32;
       color: white;
       padding: 3px 6px;
       border-radius: 10px;
@@ -677,7 +677,7 @@
       background: rgba(38, 166, 154, 0.1);
     }
     .categories li.active {
-      background: linear-gradient(135deg, #26A69A, #1f8f84);
+      background: linear-gradient(135deg, #1B7F74, #166B62);
       color: white;
       box-shadow: 0 8px 18px rgba(38, 166, 154, 0.35);
       transform: translateY(-1px);
@@ -701,12 +701,16 @@
       gap: 12px;
     }
     .categories .count {
-      background: rgba(255,255,255,0.2);
-      color: white;
+      background: rgba(26, 122, 111, 0.12);
+      color: #14675E;
       padding: 2px 8px;
       font-size: 0.75rem;
       border-radius: 10px;
       display: inline-block;
+    }
+    .categories li.active .count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
     }
     .contact-section {
       background: linear-gradient(135deg, var(--secondary-color), #2E2A3F);
@@ -959,7 +963,7 @@
       color: var(--text-light);
     }
     .logout-buttons .confirm:hover {
-      background: var(--secondary-color);
+      background: #145F56;
     }
     .logout-buttons .cancel {
       background: var(--neutral-color);
@@ -993,7 +997,7 @@
       font-size: 1.8rem;
       font-weight: 700;
       margin: 0 0 15px;
-      color: var(--primary-color);
+      color: #A8F0E6;
       position: relative;
       z-index: 1;
     }
@@ -1021,7 +1025,7 @@
       border-radius: 8px;
     }
     footer a:hover {
-      color: var(--primary-color);
+      color: #A8F0E6;
       background: rgba(255, 255, 255, 0.1);
     }
     footer .contact-info {
@@ -1286,7 +1290,7 @@
       transition: var(--transition);
     }
     .cart-sidebar-checkout:hover {
-      background: var(--secondary-color);
+      background: #145F56;
     }
     @media (max-width: 480px) {
       .cart-sidebar { max-width: 100%; }
@@ -1315,6 +1319,9 @@
       }
     }
     @media (max-width: 767px) {
+      body {
+        padding-top: 190px;
+      }
       .navbar {
         flex-wrap: wrap;
         justify-content: center;
@@ -2317,21 +2324,22 @@
       if(firstButton) firstButton.classList.add('active');
     }
 
-
     /* ---------------- فاصله‌ی بالای صفحه از روی ارتفاع واقعی ناوبار ---------------- */
-function syncNavbarOffset(){
-  const nav = document.querySelector('.navbar');
-  if(!nav) return;
-  document.body.style.paddingTop = (nav.offsetHeight + 10 + 20) + 'px';
-}
+    function syncNavbarOffset(){
+      const nav = document.querySelector('.navbar');
+      if(!nav) return;
+      document.body.style.paddingTop = (nav.offsetHeight + 10 + 20) + 'px';
+    }
+
     /* ---------------- شروع برنامه ---------------- */
     window.addEventListener('DOMContentLoaded', async function() {
-            syncNavbarOffset();
+      syncNavbarOffset();
       window.addEventListener('resize', syncNavbarOffset);
       window.addEventListener('load', syncNavbarOffset);
       if ('ResizeObserver' in window) {
         new ResizeObserver(syncNavbarOffset).observe(document.querySelector('.navbar'));
       }
+
       // ۱. تنظیم redirect لاگین (مهم: قبل از هرچیز)
       setupLoginRedirect();
 
